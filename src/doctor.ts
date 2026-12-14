@@ -66,7 +66,7 @@ async function checkJiraToken(deps: DoctorDeps, sourceName: string, source: Jira
   const name = `jira token (${sourceName})`;
   const token = lookupSecret(source.token!, deps.paths.secretsFile, deps.env);
   if (!token) return skip(name, `the secret ${source.token} was not found, see the config check`);
-  const account = await checkJiraAccount(source.site, source.email!, token, deps.fetch);
+  const account = await checkJiraAccount(source.apiUrl ?? source.site, source.email!, token, deps.fetch);
   if (account.ok) return ok(name, `${source.site} accepted ${source.email}, authenticated as ${account.displayName}`);
   return fail(name, account.message);
 }

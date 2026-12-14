@@ -23,6 +23,8 @@ export type JiraRuntime = { fetch?: typeof fetch; now?: () => number };
 export type JiraPollerOptions = JiraRuntime & {
   name: string;
   site: string;
+  // Where requests go, the site when not set. Links in events are always built from the site.
+  apiUrl?: string;
   email: string;
   token: string;
   intervalMs: number;
@@ -189,7 +191,7 @@ export class JiraPoller {
 
   // A body means POST, no body means GET.
   private async request<T>(path: string, body?: object): Promise<T> {
-    const response = await this.fetchJira(`${this.options.site}${path}`, {
+    const response = await this.fetchJira(`${this.options.apiUrl ?? this.options.site}${path}`, {
       method: body === undefined ? "GET" : "POST",
       headers: {
         Authorization: this.authorization,

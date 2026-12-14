@@ -160,6 +160,7 @@ export class Broker {
         now: jira?.now,
         name,
         site: source.site,
+        apiUrl: source.apiUrl,
         email: source.email,
         token,
         intervalMs: source.poll.intervalSeconds * 1000,

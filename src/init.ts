@@ -197,7 +197,7 @@ export async function runInit(options: InitOptions, deps: InitDeps): Promise<str
 
   if (pollsJira(mode)) {
     const token = newToken ?? storedToken!;
-    const account = await checkJiraAccount(site, email!, token, deps.fetch);
+    const account = await checkJiraAccount(previousJira?.apiUrl ?? site, email!, token, deps.fetch);
     if (!account.ok) throw new Error(`${account.message}, nothing was written`);
     out(`Authenticated to ${site} as ${account.displayName}.`);
   }
