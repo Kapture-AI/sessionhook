@@ -192,6 +192,7 @@ The `jira` source type turns comments and field changes on Jira Cloud tickets in
 | Key | Meaning |
 |---|---|
 | `site` | The address of your Jira Cloud site. It must start with `https://` and have no path. Links in events are built from it. |
+| `apiUrl` | Optional. Where API requests go when that is not `site`. The scoped token of an Atlassian service account works only through `https://api.atlassian.com/ex/jira/<cloud id>`; the cloud id is in `<site>/_edge/tenant_info`. |
 | `email` | The email address of the Atlassian account that owns the API token. Needed when `poll` is set. |
 | `token` | The name of a secret that holds the API token, never the token itself. Needed when `poll` is set. |
 | `poll` | Turns on poll mode. `intervalSeconds` defaults to 30 and cannot be below 5. Write `"poll": {}` for the defaults. |

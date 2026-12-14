@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+A Jira source takes `apiUrl`, the address API requests go to when it is not the site. The scoped token of an Atlassian service account is refused at the site address and works only through `https://api.atlassian.com/ex/jira/<cloud id>`. Links in events are still built from `site`.
+
 ## 0.1.2
 
 A generic webhook source takes `ignoreFields`, as the Jira source does. A body whose `changelog.items` are all listed fields is answered 200 and stores no event, so a Jira webhook pointed at a generic source no longer turns each attachment upload into an event.

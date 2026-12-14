@@ -28,6 +28,8 @@ export type WebhookSourceConfig = IntakeFilters & {
 export type JiraSourceConfig = IntakeFilters & {
   type: "jira";
   site: string;
+  // Where API requests go when that is not the site, as with an Atlassian service account.
+  apiUrl?: string;
   email?: string;
   token?: string;
   poll?: { intervalSeconds: number };
@@ -159,6 +161,22 @@ function readSite(source: Json, prefix: string): string {
   return parseHttpsOrigin(requiredText(source, "site", prefix), `${prefix}site`, "https://example.atlassian.net");
 }
 
+// Unlike the site, this may carry a path: https://api.atlassian.com/ex/jira/<cloud id>.
+function readApiUrl(source: Json, prefix: string): string {
+  const label = `${prefix}apiUrl`;
+  const example = "https://api.atlassian.com/ex/jira/<cloud id>";
+  let url: URL;
+  try {
+    url = new URL(requiredText(source, "apiUrl", prefix));
+  } catch {
+    throw new Error(`${label} must be an https address such as ${example}`);
+  }
+  if (url.protocol !== "https:" || url.search || url.hash || url.username || url.password) {
+    throw new Error(`${label} must be an https address with no query or credentials, such as ${example}`);
+  }
+  return url.href.replace(/\/+$/, "");
+}
+
 function readPoll(raw: unknown, prefix: string): { intervalSeconds: number } {
   const poll = asObject(raw, `${prefix}poll`);
   rejectUnknownKeys(poll, ["intervalSeconds"], `${prefix}poll.`);
@@ -176,7 +194,7 @@ function readPoll(raw: unknown, prefix: string): { intervalSeconds: number } {
 function validateJiraSource(source: Json, prefix: string): JiraSourceConfig {
   rejectUnknownKeys(
     source,
-    ["type", "site", "email", "token", "poll", "webhookSecret", "ignoreFields", "allowActors", "ignoreActors", "ignoreMarker"],
+    ["type", "site", "apiUrl", "email", "token", "poll", "webhookSecret", "ignoreFields", "allowActors", "ignoreActors", "ignoreMarker"],
     prefix,
   );
   if (source.poll === undefined && source.webhookSecret === undefined) {
@@ -187,6 +205,7 @@ function validateJiraSource(source: Json, prefix: string): JiraSourceConfig {
     ignoreFields: textList(source, "ignoreFields", prefix),
     ...readFilters(source, prefix),
   };
+  if (source.apiUrl !== undefined) config.apiUrl = readApiUrl(source, prefix);
   if (source.poll !== undefined) {
     config.poll = readPoll(source.poll, prefix);
     config.email = requiredText(source, "email", prefix);

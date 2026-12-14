@@ -189,3 +189,13 @@ test("ignoreFields is kept as written", () => {
   const config = validateConfig({ sources: { jira: { ...jiraSource, ignoreFields: ["Attachment", "Rank"] } } });
   assert.deepEqual((config.sources.jira as { ignoreFields: string[] }).ignoreFields, ["Attachment", "Rank"]);
 });
+
+test("apiUrl is optional, may carry a path, and must be a plain https address", () => {
+  const read = (apiUrl: unknown) =>
+    (validateConfig({ sources: { jira: { ...jiraSource, apiUrl } } }).sources.jira as { apiUrl?: string }).apiUrl;
+  assert.equal(read(undefined), undefined);
+  assert.equal(read("https://api.atlassian.com/ex/jira/abc/"), "https://api.atlassian.com/ex/jira/abc");
+  for (const bad of ["http://api.atlassian.com/ex/jira/abc", "https://a:b@api.atlassian.com", "https://x.test/?a=1", "nope"]) {
+    assert.throws(() => read(bad), /^Error: sources\.jira\.apiUrl must be an https address/);
+  }
+});
